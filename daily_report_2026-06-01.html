@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>운영 리포트 · 2026-06-01</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root{
+  --bg:#f8f7f4;
+  --surface:#ffffff;
+  --border:#e8e6e1;
+  --border-light:#f0ede8;
+  --text:#1a1916;
+  --text-2:#5c5a55;
+  --text-3:#9c9a94;
+  --red:#c93535;--red-bg:#fdf0f0;--red-border:#f5caca;
+  --blue:#1a5fa8;--blue-bg:#eef5fd;--blue-border:#b8d4f0;
+  --amber:#9a5a0a;--amber-bg:#fdf5e8;--amber-border:#f0d898;
+  --green:#2d6b1a;--green-bg:#eef6e8;--green-border:#b8dca8;
+  --gray:#5c5a55;--gray-bg:#f4f3f0;--gray-border:#dddbd5;
+  --radius:8px;--radius-lg:12px;
+  --mono:'JetBrains Mono',monospace;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh;padding:0}
+
+.shell{max-width:900px;margin:0 auto;padding:28px 24px 48px}
+
+.header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.header-left{}
+.report-type{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--text-3);text-transform:uppercase;margin-bottom:6px}
+.report-title{font-size:22px;font-weight:700;color:var(--text);line-height:1.2}
+.report-sub{font-size:13px;color:var(--text-2);margin-top:5px}
+.header-right{text-align:right;flex-shrink:0}
+.date-badge{font-family:var(--mono);font-size:12px;font-weight:500;background:var(--text);color:#fff;padding:5px 10px;border-radius:var(--radius);letter-spacing:.04em}
+.period{font-size:11px;color:var(--text-3);margin-top:6px}
+
+.metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:28px}
+@media(max-width:700px){.metrics{grid-template-columns:repeat(3,1fr)}}
+.met{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 12px;text-align:center}
+.met-num{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--text);line-height:1;margin-bottom:4px}
+.met-label{font-size:11px;color:var(--text-3);line-height:1.3}
+.met-num.red{color:var(--red)}
+.met-num.blue{color:var(--blue)}
+.met-num.amber{color:var(--amber)}
+.met-num.green{color:var(--green)}
+
+.tabs{display:flex;gap:4px;margin-bottom:24px;border-bottom:1px solid var(--border);padding-bottom:0}
+.tab{padding:8px 16px;font-size:13px;font-weight:500;color:var(--text-3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;border-top:none;border-left:none;border-right:none;font-family:inherit;transition:color .15s,border-color .15s}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--text);border-bottom-color:var(--text)}
+.panel{display:none}.panel.on{display:block}
+
+.section{margin-bottom:28px}
+.sec-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.sec-title{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--text-2);text-transform:uppercase}
+.sec-count{font-family:var(--mono);font-size:11px;font-weight:500;background:var(--gray-bg);color:var(--gray);padding:2px 7px;border-radius:20px}
+
+.bar-grid{display:flex;flex-direction:column;gap:8px}
+.bar-row{display:flex;align-items:center;gap:10px}
+.bar-label{font-size:13px;color:var(--text);min-width:140px;white-space:nowrap}
+.bar-track{flex:1;background:var(--border-light);border-radius:3px;height:6px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width .4s ease}
+.bar-stat{font-family:var(--mono);font-size:12px;color:var(--text-2);min-width:70px;text-align:right}
+
+.divider{height:1px;background:var(--border-light);margin:20px 0}
+
+.card-list{display:flex;flex-direction:column;gap:8px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;border-left:3px solid var(--border)}
+.card.red{border-left-color:var(--red)}
+.card.blue{border-left-color:var(--blue)}
+.card.amber{border-left-color:var(--amber)}
+.card.green{border-left-color:var(--green)}
+.card.gray{border-left-color:var(--gray)}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;gap:10px}
+.card-title{font-size:14px;font-weight:700;color:var(--text);line-height:1.3}
+.badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.badge.red{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+.badge.blue{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border)}
+.badge.amber{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border)}
+.badge.green{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.badge.gray{background:var(--gray-bg);color:var(--gray);border:1px solid var(--gray-border)}
+.card-body{font-size:13px;color:var(--text-2);line-height:1.6}
+.card-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tag{font-size:11px;font-family:var(--mono);padding:2px 7px;border-radius:4px;background:var(--gray-bg);color:var(--text-2);border:1px solid var(--border)}
+.status{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px}
+.status.open{background:var(--red-bg);color:var(--red)}
+.status.wip{background:var(--amber-bg);color:var(--amber)}
+.status.done{background:var(--green-bg);color:var(--green)}
+.status.monitor{background:var(--blue-bg);color:var(--blue)}
+
+.tbl-wrap{overflow-x:auto}
+table.data{width:100%;border-collapse:collapse;font-size:13px}
+table.data th{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--text-3);text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;background:var(--bg);white-space:nowrap}
+table.data td{padding:9px 10px;border-bottom:1px solid var(--border-light);color:var(--text);vertical-align:top;line-height:1.4}
+table.data tr:last-child td{border-bottom:none}
+table.data tr:hover td{background:var(--bg)}
+.done-cell{color:var(--green);font-weight:500}
+.wip-cell{color:var(--amber);font-weight:500}
+.open-cell{color:var(--red);font-weight:500}
+.mono{font-family:var(--mono);font-size:12px}
+.ch{font-family:var(--mono);font-size:11px;background:var(--gray-bg);padding:1px 5px;border-radius:3px;color:var(--text-2)}
+
+.action-list{list-style:none;display:flex;flex-direction:column;gap:0}
+.action-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-light);align-items:flex-start}
+.action-item:last-child{border-bottom:none}
+.action-arrow{font-size:16px;color:var(--text-3);flex-shrink:0;margin-top:1px}
+.action-body{flex:1}
+.action-text{font-size:13px;font-weight:500;color:var(--text);line-height:1.4}
+.action-owner{font-size:12px;color:var(--text-3);margin-top:2px}
+
+.footer{margin-top:32px;padding-top:20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.footer-meta{font-size:12px;color:var(--text-3);font-family:var(--mono)}
+.footer-note{font-size:12px;color:var(--text-3);background:var(--amber-bg);border:1px solid var(--amber-border);border-radius:var(--radius);padding:6px 10px;color:var(--amber);font-weight:500}
+
+.issue-block{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-light)}
+.issue-block:last-child{border-bottom:none}
+.issue-dot-wrap{padding-top:4px}
+.issue-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.issue-content{flex:1}
+.issue-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px}
+.issue-desc{font-size:12px;color:var(--text-2);line-height:1.55}
+.issue-meta{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="header">
+    <div class="header-left">
+      <div class="report-type">슬랙 운영 리포트</div>
+      <div class="report-title">데일리 리포트</div>
+      <div class="report-sub">전일 슬랙 채널 아카이브 기준 집계</div>
+    </div>
+    <div class="header-right">
+      <div class="date-badge">2026-06-01</div>
+      <div class="period">월요일</div>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="met"><div class="met-num">32</div><div class="met-label">총 건수</div></div>
+    <div class="met"><div class="met-num red">11</div><div class="met-label">차량·운행<br>장애</div></div>
+    <div class="met"><div class="met-num blue">7</div><div class="met-label">정산·환불<br>결제</div></div>
+    <div class="met"><div class="met-num amber">6</div><div class="met-label">고객<br>민원</div></div>
+    <div class="met"><div class="met-num green">5</div><div class="met-label">시스템<br>오류</div></div>
+    <div class="met"><div class="met-num" style="color:var(--text-3)">3</div><div class="met-label">업무공유<br>기타</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" onclick="show('overview',this)">개요</button>
+    <button class="tab" onclick="show('vehicle',this)">차량·운행</button>
+    <button class="tab" onclick="show('payment',this)">정산·환불</button>
+    <button class="tab" onclick="show('complaint',this)">고객 민원</button>
+    <button class="tab" onclick="show('system',this)">시스템 오류</button>
+    <button class="tab" onclick="show('action',this)">인수인계</button>
+  </div>
+
+  <div id="overview" class="panel on">
+    <div class="section">
+      <div class="sec-head"><span class="sec-title">유형별 분포</span></div>
+      <div class="bar-grid">
+        <div class="bar-row"><span class="bar-label">🔴 차량·운행 장애</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#c93535"></div></div><span class="bar-stat">11건 · 34%</span></div>
+        <div class="bar-row"><span class="bar-label">🔵 정산·환불·결제</span><div class="bar-track"><div class="bar-fill" style="width:64%;background:#1a5fa8"></div></div><span class="bar-stat">7건 · 22%</span></div>
+        <div class="bar-row"><span class="bar-label">🟡 고객 민원</span><div class="bar-track"><div class="bar-fill" style="width:55%;background:#9a5a0a"></div></div><span class="bar-stat">6건 · 19%</span></div>
+        <div class="bar-row"><span class="bar-label">🟢 시스템·앱 오류</span><div class="bar-track"><div class="bar-fill" style="width:45%;background:#2d6b1a"></div></div><span class="bar-stat">5건 · 16%</span></div>
+        <div class="bar-row"><span class="bar-label">⚪ 업무공유·요청</span><div class="bar-track"><div class="bar-fill" style="width:18%;background:#9c9a94"></div></div><span class="bar-stat">2건 · 6%</span></div>
+        <div class="bar-row"><span class="bar-label">⬜ 인원·조직 공유</span><div class="bar-track"><div class="bar-fill" style="width:9%;background:#c0bdb5"></div></div><span class="bar-stat">1건 · 3%</span></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section">
+      <div class="sec-head"><span class="sec-title">오늘의 특이사항</span><span class="sec-count">3건</span></div>
+      <div>
+        <div class="issue-block">
+          <div class="issue-dot-wrap"><div class="issue-dot" style="background:var(--red)"></div></div>
+          <div class="issue-content">
+            <div class="issue-title">서산 전 차량 정류장 GPS 오인식 — 세종까지 확산</div>
+            <div class="issue-desc">5/17 업데이트 이후 서산 전 차량에서 정류장 자동 도착처리 미작동. 5/27 세종 노선차량까지 동일 현상 확산 확인. 기사 전원 수동 처리 중. 기술팀 확인 중이나 미해결.</div>
+            <div class="issue-meta"><span class="status open">미해결</span><span class="tag">#서산_운영_all</span><span class="tag">#세종_운영_all</span><span class="tag">김영환 확인 중</span></div>
+          </div>
+        </div>
+        <div class="issue-block">
+          <div class="issue-dot-wrap"><div class="issue-dot" style="background:var(--red)"></div></div>
+          <div class="issue-content">
+            <div class="issue-title">세종 고정노선 태블릿 데이터 과소모 지속</div>
+            <div class="issue-desc">1000·1007·1045호 수개월째 반복 발생. 드라이버앱 불가 상태로 운영에 직접 영향. 5GB 추가 구매로 임시 운영 중이나 근본 원인 미파악. 다음달 두루타 재입찰 시청 예의주시 중.</div>
+            <div class="issue-meta"><span class="status wip">임시조치 중</span><span class="tag">#세종_운영_all</span><span class="tag">케이밴+현대차 협의 필요</span></div>
+          </div>
+        </div>
+        <div class="issue-block">
+          <div class="issue-dot-wrap"><div class="issue-dot" style="background:var(--amber)"></div></div>
+          <div class="issue-content">
+            <div class="issue-title">제천 3호차 → 4호차(예비) 대체 운행 중</div>
+            <div class="issue-desc">경고등 점등으로 예비차 투입. 시간표 수정 없이 4호차에 3호차 입력 후 운행 중. 고객 인입 시 차량 번호 혼선 가능성 있음. 정비 완료 시 원복 필요.</div>
+            <div class="issue-meta"><span class="status monitor">모니터링</span><span class="tag">#제천_운영_all</span><span class="tag">양지원 대리 담당</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="vehicle" class="panel">
+    <div class="section">
+      <div class="sec-head"><span class="sec-title">차량·운행 장애</span><span class="sec-count">11건</span></div>
+      <div class="tbl-wrap">
+        <table class="data">
+          <thead><tr><th>시각</th><th>채널</th><th>차량</th><th>내용</th><th>처리결과</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">08:24</td><td><span class="ch">세종이응</span></td><td>1,2생 40호</td><td>남가옥 건너편 정류장 비활성화 요청 (세종 행사 영향)</td><td class="done-cell">호출 취소 완료 ✓</td></tr>
+            <tr><td class="mono">09:06</td><td><span class="ch">세종이응</span></td><td>1,2생 17호</td><td>에어컨 불가 → 정비소 입고</td><td class="done-cell">11:26 운행 재개 ✓</td></tr>
+            <tr><td class="mono">09:35</td><td><span class="ch">세종이응</span></td><td>1,2생 38호</td><td>정비소 입고</td><td class="done-cell">11:54 운행 재개 ✓</td></tr>
+            <tr><td class="mono">12:18</td><td><span class="ch">세종이응</span></td><td>1,2생 38호</td><td>재인입 후 휴게시간에도 콜 수신</td><td class="done-cell">운행중지 안내 완료 ✓</td></tr>
+            <tr><td class="mono">16:19</td><td><span class="ch">세종이응</span></td><td>전동 1010호</td><td>브레이크 패드 교체 → 운행중지</td><td class="wip-cell">1건 수행 후 차고지 복귀</td></tr>
+            <tr><td class="mono">18:28</td><td><span class="ch">세종이응</span></td><td>1,2생 15호</td><td>태블릿 오류로 하차 처리 불가</td><td class="done-cell">원격종료 → 26호 교체 ✓</td></tr>
+            <tr><td class="mono">10:25</td><td><span class="ch">세종이응</span></td><td>1,2생 15→26호</td><td>차량 고장으로 차량 변경 요청</td><td class="done-cell">변경 완료 ✓</td></tr>
+            <tr><td class="mono">10:25</td><td><span class="ch">세종이응</span></td><td>1,2생 38호</td><td>타이어 파손 → 차량 변경</td><td class="wip-cell">차고지 복귀 + 재연락 예정</td></tr>
+            <tr><td class="mono">07:59</td><td><span class="ch">제천</span></td><td>백운 3호차</td><td>경고등 점등 → 4호차(예비) 대체</td><td class="wip-cell">시간표 수정 없이 운행 중</td></tr>
+            <tr><td class="mono">09:06</td><td><span class="ch">세종이응</span></td><td>1,2생 17호</td><td>에어컨 불가 인입 상세 공유</td><td class="done-cell">처리 완료 ✓</td></tr>
+            <tr><td class="mono">11:55</td><td><span class="ch">세종이응</span></td><td>3,4생 15호</td><td>태블릿 오류 운행중지 추가 상황공유</td><td class="done-cell">원격종료 처리 ✓</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="payment" class="panel">
+    <div class="section">
+      <div class="sec-head"><span class="sec-title">정산·환불·결제</span><span class="sec-count">7건</span></div>
+      <div class="tbl-wrap">
+        <table class="data">
+          <thead><tr><th>시각</th><th>채널</th><th>회원</th><th>내용</th><th>금액</th><th>처리결과</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">09:01</td><td><span class="ch">고객센터_회원</span></td><td class="mono">1148232</td><td>이응패스 K패스 환불 28,900원 vs 이응패스 환불 21,100원 불일치 문의</td><td class="mono">—</td><td class="done-cell">4월 정산 내역 공유 ✓</td></tr>
+            <tr><td class="mono">09:22</td><td><span class="ch">고객센터_회원</span></td><td class="mono">1585179</td><td>자동결제 후 현장태깅 이중결제 환불 (패스 정산 완료 후 운영툴 환불 불가)</td><td class="mono">1,800원</td><td class="done-cell">환불 처리 ✓</td></tr>
+            <tr><td class="mono">10:43</td><td><span class="ch">세종_어울링</span></td><td class="mono">—</td><td>블루투스 오류로 발생한 초과요금 환불 요청</td><td class="mono">2,500원</td><td class="done-cell">1회성 환불 ✓</td></tr>
+            <tr><td class="mono">10:43</td><td><span class="ch">세종_어울링</span></td><td class="mono">—</td><td>나성동 3개 거치대 대여실패 ('이용할 수 없는 기기')</td><td class="mono">—</td><td class="wip-cell">조치 요청</td></tr>
+            <tr><td class="mono">10:44</td><td><span class="ch">세종_어울링</span></td><td class="mono">—</td><td>잠금장치 미해제 → 앱 오류, 수거 요청</td><td class="mono">—</td><td class="done-cell">원격반납 처리 ✓</td></tr>
+            <tr><td class="mono">10:44</td><td><span class="ch">세종_어울링</span></td><td class="mono">—</td><td>잠금핀 불가 (나성동_제이블딩 앞)</td><td class="mono">—</td><td class="open-cell">미처리</td></tr>
+            <tr><td class="mono">10:44</td><td><span class="ch">세종_어울링</span></td><td class="mono">—</td><td>대여실패 (나성동_나릇재304동 앞, 앞바퀴 바람 빠짐)</td><td class="mono">—</td><td class="open-cell">미처리</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="complaint" class="panel">
+    <div class="section">
+      <div class="sec-head"><span class="sec-title">고객 민원</span><span class="sec-count">6건</span></div>
+      <div class="card-list">
+        <div class="card amber">
+          <div class="card-head"><span class="card-title">드라이버 운전 중 유튜브 숏츠 시청 — 세종이응</span><span class="badge green">완료</span></div>
+          <div class="card-body">세종3,4생 14호·이경우 드라이버. 회원(건강한참새)이 운전대 왼쪽 휴대폰 거치대 촬영 사진 첨부 제보. 이용불편 사과·개선요청 전달 완료.</div>
+          <div class="card-meta"><span class="tag">11:55</span><span class="tag">#세종이응</span></div>
+        </div>
+        <div class="card red">
+          <div class="card-head"><span class="card-title">드라이버 승하차 오처리 부정평가 — 서울대</span><span class="badge amber">확인 중</span></div>
+          <div class="card-body">모니터링 인입. 닉네임 오경록(ID:1618488). 차량 서울대02·박종완. "기다리고 있었는데 버리고 갔어요" 부정평가. 해당 정류장에 하차 고객이 있었는데 승차 인원 미확인한 것으로 추정.</div>
+          <div class="card-meta"><span class="tag">15:24</span><span class="tag">#서울대_운영_all</span></div>
+        </div>
+        <div class="card amber">
+          <div class="card-head"><span class="card-title">드라이버 승객에게 다른 버스 탑승 유도 — 서산</span><span class="badge green">완료</span></div>
+          <div class="card-body">서산교통 기사가 한서대 도착 승객에게 일반 시내버스 탑승 유도. 불친절 주의 전달 완료. 앞으로도 이러한 민원이 발생하지 않도록 주의 요청.</div>
+          <div class="card-meta"><span class="tag">09:54</span><span class="tag">#서산_운영_all</span></div>
+        </div>
+        <div class="card blue">
+          <div class="card-head"><span class="card-title">이응패스 적용범위 — 청주 AI콜버스 포함 여부</span><span class="badge amber">확인 중</span></div>
+          <div class="card-body">청주 자율주행 DRT 'AI콜버스'의 이응패스 적용 여부 문의. 현대차_임효준 책임 확인 중.</div>
+          <div class="card-meta"><span class="tag">10:05</span><span class="tag">#고객센터_운영_회원</span></div>
+        </div>
+        <div class="card amber">
+          <div class="card-head"><span class="card-title">어울링 자전거 탑승 중 펑크 — 앱리뷰 접수</span><span class="badge green">완료</span></div>
+          <div class="card-body">회원 1478722. 나성동에서 자전거 탑승 중 펑크 발생, 앱리뷰로 고장신고. 세교공_나미숙·이희자 전달 완료.</div>
+          <div class="card-meta"><span class="tag">09:22</span><span class="tag">#세종_운영_어울링</span></div>
+        </div>
+        <div class="card gray">
+          <div class="card-head"><span class="card-title">호출 중 회원 이름 수정 불가 — 고객센터_회원</span><span class="badge gray">확인 예정</span></div>
+          <div class="card-body">TCK_김대일 팀장 인입. 전화호출 회원 정보 이름 수정 시 호출이 있는 상태에서 수정 불가. 다른 계정도 호출과 무관하게 수정 안 됨. 급한 건 아님.</div>
+          <div class="card-meta"><span class="tag">16:23</span><span class="tag">#고객센터_운영_회원</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="system" class="panel">
+    <div class="section">
+      <div class="sec-head"><span class="sec-title">시스템·앱 오류</span><span class="sec-count">5건</span></div>
+      <div class="card-list">
+        <div class="card red">
+          <div class="card-head"><span class="card-title">정류장 GPS 오인식 — 서산 전 차량 (5/17 업데이트 이후)</span><span class="badge red">미해결</span></div>
+          <div class="card-body">서산교통 전 차량에서 노선운행 중 정류장 자동 도착처리 미작동. 확인도 두 번씩 눌러야 지워짐. 현대차_김영환 확인 중. 5/17 업데이트 후 발생한 것으로 보임.</div>
+          <div class="card-meta"><span class="tag">09:08</span><span class="tag">#서산_운영_all</span><span class="tag">김영환 담당</span></div>
+        </div>
+        <div class="card red">
+          <div class="card-head"><span class="card-title">GPS 오인식 세종 노선차량까지 확산 확인</span><span class="badge red">확산 중</span></div>
+          <div class="card-body">케이밴_윤현중 부장이 세종지역 노선차량도 동일 현상 나타나고 있다고 추가 보고. 서산 단독 이슈가 아닌 더 넓은 범위의 문제로 확인됨.</div>
+          <div class="card-meta"><span class="tag">10:08</span><span class="tag">#서산_운영_all</span><span class="tag">#세종_운영_all</span></div>
+        </div>
+        <div class="card red">
+          <div class="card-head"><span class="card-title">두루타 고정노선 태블릿 데이터 비정상 소모</span><span class="badge amber">임시조치 중</span></div>
+          <div class="card-body">1000·1007·1045호 수개월 전부터 반복. 드라이버앱 작동 불가 상태. 케이밴_윤현중 부장 보고. 5GB 추가 구매(대당 10만원) 논의 중. 다음달 두루타 재입찰 시 시청 예의주시.</div>
+          <div class="card-meta"><span class="tag">07:21</span><span class="tag">#세종_운영_all</span><span class="tag">근본원인 분석 필요</span></div>
+        </div>
+        <div class="card amber">
+          <div class="card-head"><span class="card-title">세종이응 15호 태블릿 오류 하차 처리 불가</span><span class="badge green">완료</span></div>
+          <div class="card-body">태블릿 오류로 하차 처리 불가 → 원격종료 처리 후 15→26호 차량 교체 완료. 데이터 문제로 추정되어 차량 교체 안내 받음.</div>
+          <div class="card-meta"><span class="tag">10:43</span><span class="tag">#세종이응_운영_all</span></div>
+        </div>
+        <div class="card blue">
+          <div class="card-head"><span class="card-title">이중결제 운영툴 환불 불가 이슈</span><span class="badge green">완료</span></div>
+          <div class="card-body">자동결제 후 현장태깅으로 이중결제 발생. 패스 정산 완료되어 운영툴로 환불 불가 → 별도 환불 처리 완료.</div>
+          <div class="card-meta"><span class="tag">10:05</span><span class="tag">#고객센터_운영_회원</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="action" class="panel">
+    <div class="section">
+      <div class="sec-head"><span class="sec-title">내일 인수인계 사항</span></div>
+      <ul class="action-list">
+        <li class="action-item">
+          <span class="action-arrow">→</span>
+          <div class="action-body">
+            <div class="action-text">서산·세종 GPS 오인식 기술팀 해결 현황 확인 및 채널 공유</div>
+            <div class="action-owner">담당: 현대차_김영환 → 확인 후 #서산/#세종 채널 업데이트</div>
+          </div>
+        </li>
+        <li class="action-item">
+          <span class="action-arrow">→</span>
+          <div class="action-body">
+            <div class="action-text">세종 고정노선 데이터 과소모 원인 분석 회의 일정 조율</div>
+            <div class="action-owner">담당: 케이밴코리아_윤현중 부장 + 현대차 담당자</div>
+          </div>
+        </li>
+        <li class="action-item">
+          <span class="action-arrow">→</span>
+          <div class="action-body">
+            <div class="action-text">제천 3호차 정비 완료 시 시간표 원복 및 정상화 확인</div>
+            <div class="action-owner">담당: 모빌리전트_양지원 대리</div>
+          </div>
+        </li>
+        <li class="action-item">
+          <span class="action-arrow">→</span>
+          <div class="action-body">
+            <div class="action-text">서산 어울링 미처리 건 (잠금핀 불가 2건) 세교공 확인</div>
+            <div class="action-owner">담당: 세교공_나미숙·이희자</div>
+          </div>
+        </li>
+        <li class="action-item">
+          <span class="action-arrow">→</span>
+          <div class="action-body">
+            <div class="action-text">서울대 드라이버 승하차 오처리 케이밴 확인 후 조치</div>
+            <div class="action-owner">담당: 케이밴코리아_최호성·윤현중</div>
+          </div>
+        </li>
+        <li class="action-item">
+          <span class="action-arrow">→</span>
+          <div class="action-body">
+            <div class="action-text">이응패스 적용범위 청주 AI콜버스 포함 여부 확인</div>
+            <div class="action-owner">담당: 현대차_임효준 책임</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section">
+      <div class="sec-head"><span class="sec-title">오늘 완료된 주요 건</span></div>
+      <div class="card-list">
+        <div class="card green">
+          <div class="card-body">세종이응 17호·38호·1010호·15→26호 전원 운행 재개 또는 차량 교체 완료</div>
+        </div>
+        <div class="card green">
+          <div class="card-body">C-투어버스 IVR 스크립트 한국어 검수 완료, 운영툴 업로드. 영문 FAQ도 확인 완료.</div>
+        </div>
+        <div class="card green">
+          <div class="card-body">이응패스 이중결제 1,800원 환불 처리 완료 / 어울링 블루투스 오류 초과요금 2,500원 환불 완료</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-meta">생성: 2026-06-01 · 슬랙 아카이브 기반 자동 집계</div>
+    <div class="footer-note">⚠ GPS 오인식·데이터 과소모 미해결 — 기술팀 긴급 대응 필요</div>
+  </div>
+
+</div>
+
+<script>
+function show(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  el.classList.add('on');
+}
+</script>
+</body>
+</html>
